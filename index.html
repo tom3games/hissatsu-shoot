@@ -53,7 +53,9 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
 #vTitle h1 .b{display:block;font-size:min(22vw,13svh,104px);color:var(--red);-webkit-text-stroke:2px #fff;paint-order:stroke fill;text-shadow:none;margin-left:12vw}
 #vTitle .tag{align-self:flex-start;margin:6px 0 0 6vw;font-size:14px;font-weight:600;color:#e7ecf4;background:rgba(8,12,28,.6);padding:3px 10px;transform:rotate(-4deg)}
 #vTitle .sp{flex:1;min-height:0}
-#bStart{width:min(80vw,320px);min-height:58px;border-radius:6px;background:var(--red);color:#fff;font-family:var(--brush);font-size:26px;letter-spacing:.08em;box-shadow:0 5px 0 var(--red2),0 12px 24px rgba(0,0,0,.45)}
+.stRow{display:flex;align-items:center;gap:12px;width:min(92vw,360px)}
+.qBtn{flex:none;width:52px;height:52px;border-radius:50%;background:rgba(8,12,28,.88);border:2px solid #fff;color:#fff;font-family:system-ui,sans-serif;font-weight:800;font-size:26px}
+#bStart{flex:1;min-width:0;min-height:58px;border-radius:6px;background:var(--red);color:#fff;font-family:var(--brush);font-size:26px;letter-spacing:.08em;box-shadow:0 5px 0 var(--red2),0 12px 24px rgba(0,0,0,.45)}
 #bStart:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red2)}
 #vTitle .links{display:flex;gap:22px;margin-top:10px}
 #vTitle .links button{min-height:44px;padding:0 8px;color:#e7ecf4;font-size:15px;font-weight:600;text-shadow:0 1px 3px #000}
@@ -179,6 +181,8 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
 #bPost.xsq{position:relative;flex:none;width:44px;background:#000;display:flex;align-items:center;justify-content:center;padding:0}#bPost svg{width:22px;height:22px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-height:720px){#pBody:not(.en){flex-direction:column}#pHead:not(.en){writing-mode:horizontal-tb;max-height:none;font-size:min(7.6vw,5svh,30px)}}
 .endBtns .next a{flex:1;display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:4px;font-size:12px;font-weight:700;color:#f3f5f2;border:1px solid rgba(243,245,242,.5);text-decoration:none;background:rgba(5,8,20,.4)}
+/* 背の低い画面（X のアプリの中など）: スタート画面の広告の場所を空ける */
+@media (max-height:720px){#vTitle{padding-top:calc(54px + env(safe-area-inset-top))}#bStart{min-height:50px;font-size:22px}.qBtn{width:46px;height:46px;font-size:22px}#vTitle .tag{font-size:13px;margin-top:2px}}
 </style>
 </head>
 <body>
@@ -194,8 +198,7 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
   <h1 id="tTitle"><span class="a" id="tT1"></span><span class="b" id="tT2"></span></h1>
   <p class="tag" id="tSub"></p>
   <div class="sp"></div>
-  <button id="bStart"></button>
-  <div class="links"><button id="bHow"></button></div>
+  <div class="stRow"><button id="bStart"></button><button id="bHow" class="qBtn" aria-label="遊び方">?</button></div>
 </main>
 
 <main id="vEdit" class="view" hidden>
@@ -283,7 +286,7 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
 <script src="sfx.js?v=7"></script>
 <script src="data.js?v=7"></script>
 <script src="logic.js?v=7"></script>
-<script src="game.js?v=10"></script>
+<script src="game.js?v=11"></script>
 <script type="module" src="bots.js?v=7"></script>
 <script src="support.js?v=9" data-ja="スポーツドリンク" data-en="a sports drink"></script>
 </body>

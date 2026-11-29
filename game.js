@@ -322,7 +322,7 @@
   function applyLang() {
     const t = T(); document.documentElement.lang = lang
     $('tT1').textContent = t.title1; $('tT2').textContent = t.title2; $('tSub').textContent = t.sub
-    $('bStart').textContent = t.start; $('bHow').textContent = t.how
+    $('bStart').textContent = t.start; $('bHow').setAttribute('aria-label', t.how)
     $('bRedo').textContent = t.redo; $('bSave').textContent = t.save; $('bPlay').textContent = t.play
     $('costLab').textContent = t.leg; $('legLab').textContent = t.leg
     $('bBack').textContent = t.back; $('pickHint').textContent = t.pick
