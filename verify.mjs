@@ -247,10 +247,6 @@ await t('音: 録音素材を呼んでいる（蹴る・笛・歓声か溜息・
   const r = await p.evaluate(() => Snd.played); expect(r.kick >= 3 && (r.whistleL || 0) >= 2 && (r.roar || r.ooh) && r.don >= 3 && r['loop:amb'] >= 1, JSON.stringify(r)); return r
 })
 await t('Chromium: 実際には無音', async () => { expect(await p.evaluate(() => window.__muteOk()), 'not muted') })
-await t('結果: 画像を作れる（1080x1350）', async () => {
-  const r = await p.evaluate(async () => { const c = document.getElementById('card'); return [c.width, c.height] })
-  expect(r[0] === 1080, r); return r
-})
 await t('もう一回で次の試合が始まる', async () => {
   await p.evaluate(() => hs.dbg.bot(null)); await p.click('#bAgain'); await p.waitForTimeout(300)
   const r = await p.evaluate(() => ({ mode: hs.M.mode, i: hs.M.match.G.i, us: hs.M.match.G.us }))

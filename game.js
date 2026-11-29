@@ -330,7 +330,7 @@
     $('ledUs').textContent = t.you; $('ledThem').textContent = D.teams[lang][(M.match && M.match.G.m.team) || 0] || ''
     $('halfH').textContent = t.half; $('halfP').textContent = t.halfSub; $('bRedraw').textContent = t.redraw; $('bSecond').textContent = t.second
     $('howH').textContent = t.howTitle; $('howBody').innerHTML = t.howBody.map(s => `<p>${s}</p>`).join(''); $('howCred').textContent = t.credits; $('howClose').textContent = t.close
-    $('bAgain').textContent = t.again; $('bSaveImg').textContent = t.saveImg; $('bPost').textContent = t.post; $('bBoard').textContent = t.board
+    $('bAgain').textContent = t.again; $('bPost').textContent = t.post; $('bBoard').textContent = t.board
     $('bLang').textContent = lang === 'ja' ? 'EN' : 'JP'; $('loadTxt').textContent = t.loading
     $('bigName').classList.toggle('en', lang === 'en')
     $('pHead').classList.toggle('en', lang === 'en'); $('pBody').classList.toggle('en', lang === 'en')
@@ -741,33 +741,6 @@
     open('https://x.com/intent/post?text=' + encodeURIComponent(txt) + '&hashtags=' + encodeURIComponent(t.hashtag) + '&url=' + encodeURIComponent('https://tom3games.com/play/hissatsu-shoot/'), '_blank', 'noopener')
     if (window.TM) TM.share('x')
   }
-  $('bSaveImg').onclick = async () => {
-    const c = await drawCard(); if (!c) return
-    c.toBlob(b => { if (!b) return; const f = new File([b], 'hissatsu-shoot.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(() => {}) } else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'hissatsu-shoot.png'; a.click() } }, 'image/png')
-    if (window.TM) TM.share('save')
-  }
-  function drawCard() {
-    return new Promise(ok => {
-      const r = M.result, t = T(), c = $('card'), g = c.getContext('2d'), Wc = 1080, Hc = 1350
-      g.fillStyle = '#eee7d8'; g.fillRect(0, 0, Wc, Hc)
-      g.fillStyle = '#e0322b'; g.fillRect(0, 0, Wc, 120); g.fillStyle = '#fff'; g.font = '900 64px ' + 'Hiragino Sans, sans-serif'; g.textBaseline = 'middle'; g.fillText(t.newsName, 40, 62)
-      g.font = '700 28px Hiragino Sans, sans-serif'; g.textAlign = 'right'; g.fillText($('pDate').textContent, Wc - 40, 62); g.textAlign = 'left'
-      const done = () => {
-        // 見出し（縦書き）
-        g.fillStyle = '#17161a'; const h = headline()
-        if (lang === 'ja') { const chars = [...h.replace(/[「」]/g, m => m === '「' ? '﹁' : '﹂')]; let x = Wc - 110, y = 190, fs = 96; g.font = `900 ${fs}px Hiragino Sans, sans-serif`; g.textAlign = 'center'; for (const ch of chars) { if (y > 1060) { y = 190; x -= fs * 1.08 } g.fillStyle = /[﹁﹂]/.test(ch) || chars.indexOf(ch) < (h.indexOf('」') + 1) ? '#c62c26' : '#17161a'; g.fillText(ch, x, y); y += fs * 1.02 } g.textAlign = 'left' }
-        else { g.font = '900 76px Hiragino Sans, sans-serif'; wrapText(g, h, 40, 210, Wc - 80, 84) }
-        g.fillStyle = '#17161a'; g.fillRect(40, 1110, Wc - 80, 6)
-        g.font = '900 120px Hiragino Sans, sans-serif'; g.textAlign = 'center'; g.fillText(`${r.us} - ${r.them}`, Wc / 2, 1210)
-        g.font = '700 34px Hiragino Sans, sans-serif'; g.textAlign = 'left'; g.fillText(t.you, 60, 1210); g.textAlign = 'right'; g.fillText(D.teams[lang][r.team], Wc - 60, 1210)
-        g.textAlign = 'center'; g.font = '600 30px Hiragino Sans, sans-serif'; g.fillText((lang === 'ja' ? '必殺シュートを描け！ ' : 'Draw Your Super Shot! ') + 'tom3games.com', Wc / 2, 1305)
-        g.save(); g.translate(170, 1020); g.rotate(-0.25); g.strokeStyle = '#e0322b'; g.lineWidth = 10; g.beginPath(); g.arc(0, 0, 110, 0, 7); g.stroke(); g.fillStyle = '#e0322b'; g.font = '400 64px "Yuji Boku", serif'; g.fillText(t.ranks[r.gr.rank], 0, 22, 190); g.restore()
-        ok(c)
-      }
-      if (r.photo) { const im = new Image(); im.onload = () => { const pw = lang === 'ja' ? 780 : 1000, ph = lang === 'ja' ? 860 : 700, px = 40, py = lang === 'ja' ? 160 : 400; g.drawImage(im, px, py, pw, ph); g.strokeStyle = '#17161a'; g.lineWidth = 4; g.strokeRect(px, py, pw, ph); done() }; im.onerror = done; im.src = r.photo } else done()
-    })
-  }
-  function wrapText(g, s, x, y, w, lh) { const words = s.split(' '); let line = ''; for (const wd of words) { const tst = line ? line + ' ' + wd : wd; if (g.measureText(tst).width > w && line) { g.fillText(line, x, y); line = wd; y += lh } else line = tst } g.fillText(line, x, y) }
   const TMs = () => { if (window.TM) TM.start() }, TMe = (s, c) => { if (window.TM) TM.end(s, c) }
 
   // ================= 描画
