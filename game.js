@@ -330,7 +330,7 @@
     $('ledUs').textContent = t.you; $('ledThem').textContent = D.teams[lang][(M.match && M.match.G.m.team) || 0] || ''
     $('halfH').textContent = t.half; $('halfP').textContent = t.halfSub; $('bRedraw').textContent = t.redraw; $('bSecond').textContent = t.second
     $('howH').textContent = t.howTitle; $('howBody').innerHTML = t.howBody.map(s => `<p>${s}</p>`).join(''); $('howCred').textContent = t.credits; $('howClose').textContent = t.close
-    $('bAgain').textContent = t.again; $('bPost').textContent = t.post; $('bBoard').textContent = t.board
+    $('bAgain').textContent = t.again; $('bPost').setAttribute('aria-label', t.post); $('bPost').querySelector('.sr').textContent = t.post; $('bBoard').textContent = t.board
     $('bLang').textContent = lang === 'ja' ? 'EN' : 'JP'; $('loadTxt').textContent = t.loading
     $('bigName').classList.toggle('en', lang === 'en')
     $('pHead').classList.toggle('en', lang === 'en'); $('pBody').classList.toggle('en', lang === 'en')

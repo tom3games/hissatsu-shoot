@@ -176,6 +176,7 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
 .endBtns .row{display:flex;gap:6px}
 .endBtns .row button{flex:1;min-height:44px;border-radius:4px;font-size:14px;font-weight:600;background:rgba(243,245,242,.95)}
 #bAgain{background:var(--red)!important;color:#fff;font-family:var(--brush);font-size:20px!important;box-shadow:0 4px 0 var(--red2)}
+#bPost.xsq{position:relative;flex:none;width:44px;background:#000;display:flex;align-items:center;justify-content:center;padding:0}#bPost svg{width:22px;height:22px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-height:720px){#pBody:not(.en){flex-direction:column}#pHead:not(.en){writing-mode:horizontal-tb;max-height:none;font-size:min(7.6vw,5svh,30px)}}
 .endBtns .next a{flex:1;display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:4px;font-size:12px;font-weight:700;color:#f3f5f2;border:1px solid rgba(243,245,242,.5);text-decoration:none;background:rgba(5,8,20,.4)}
 </style>
@@ -239,8 +240,8 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
     <div id="pStamp"></div>
   </div>
   <div class="endBtns">
-    <div class="row"><button id="bPost"></button><button id="bBoard"></button></div>
-    <div class="row"><button id="bAgain"></button></div>
+    <div class="row"><button id="bBoard"></button></div>
+    <div class="row"><button id="bAgain"></button><button id="bPost" class="xsq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z" fill="#fff"/></svg><span class="sr"></span></button></div>
     <div class="row next" id="nextRow"><a href="https://tom3games.com/play/elevator-fart/" target="_top" data-ja="おならエレベーター" data-en="Elevator Fart"></a><a href="https://tom3games.com/play/onara-jinro/" target="_top" data-ja="おなら人狼" data-en="Fart Werewolf"></a></div>
   </div>
 </main>
@@ -282,7 +283,7 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
 <script src="sfx.js?v=7"></script>
 <script src="data.js?v=7"></script>
 <script src="logic.js?v=7"></script>
-<script src="game.js?v=9"></script>
+<script src="game.js?v=10"></script>
 <script type="module" src="bots.js?v=7"></script>
 <script src="support.js?v=9" data-ja="スポーツドリンク" data-en="a sports drink"></script>
 </body>
