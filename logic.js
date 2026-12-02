@@ -181,8 +181,8 @@
       const a = N.pre[feats[i % feats.length]] || N.pre.straight, b = N.mid[feats[(i + 1) % feats.length]] || N.mid[t.kind] || N.mid.straight
       const pa = pick(a), pb = pick(b)
       if (i < 60 && (usedA.has(pa) || usedB.has(pb))) continue   // 候補ごとに頭と真ん中を変える
-      const nm = lang === 'en' ? `${pa} ${pb} ${pick(N.suf)}` : `${pa}${pb}${pick(N.suf)}`
-      if ([...nm].length <= (lang === 'en' ? 30 : 11) && !out.includes(nm)) { out.push(nm); usedA.add(pa); usedB.add(pb) }
+      const nm = lang === 'en' || lang === 'ko' ? `${pa} ${pb} ${pick(N.suf)}` : `${pa}${pb}${pick(N.suf)}`
+      if ([...nm].length <= (lang === 'en' ? 30 : lang === 'ko' ? 12 : 11) && !out.includes(nm)) { out.push(nm); usedA.add(pa); usedB.add(pb) }
     }
     return out
   }

@@ -9,8 +9,13 @@
   const cv = $('cv'), ctx = cv.getContext('2d')
   let W = 390, H = 844, DPR = 1
   const store = { get(k, d) { try { const v = localStorage.getItem('hs_' + k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem('hs_' + k, JSON.stringify(v)) } catch (e) {} } }
-  let lang = store.get('lang', (navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en')
-  if (Q.get('lang')) lang = Q.get('lang')
+  // 言語: ?lang=ko|en|ja → 保存値 → 端末の言語（ja→ja、ko→ko、他は en）
+  const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+  const nl = (navigator.language || 'ja').toLowerCase()
+  let lang = store.get('lang', nl.startsWith('ja') ? 'ja' : nl.startsWith('ko') ? 'ko' : 'en')
+  if (!LANGS.includes(lang)) lang = nl.startsWith('ja') ? 'ja' : nl.startsWith('ko') ? 'ko' : 'en'
+  if (LANGS.includes((Q.get('lang') || '').slice(0, 2))) lang = Q.get('lang').slice(0, 2)
+  const t3 = (ja, en, ko) => lang === 'ja' ? ja : lang === 'ko' ? ko : en
   const T = () => D.t[lang]
   const touchy = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window
   const R0 = HS.rng(+(Q.get('seed') || Date.now() % 100000))
@@ -144,7 +149,7 @@
     ribbon(g, cam, arcPts(0, -52.5, 9.15, 0, Math.PI, 30))
     ribbon(g, cam, arcPts(0, -11, 0.12, 0, Math.PI * 2, 8), 0.2)
     // 看板（ゴール裏）
-    const ads = lang === 'ja' ? ['まがりかど商店街', '大盛り無料', '棒人間 募集中', '芝 刈ります', '夜ふかし定食', '町内会'] : ['CORNER STREET', 'FREE REFILLS', 'STICKMEN WANTED', 'LAWN CARE', 'LATE DINER', 'BLOCK 3']
+    const ads = lang === 'ko' ? ['마가리카도 상점가', '곱빼기 무료', '막대 인간 모집 중', '잔디 깎아 드립니다', '야식 정식', '자치회'] : lang === 'ja' ? ['まがりかど商店街', '大盛り無料', '棒人間 募集中', '芝 刈ります', '夜ふかし定食', '町内会'] : ['CORNER STREET', 'FREE REFILLS', 'STICKMEN WANTED', 'LAWN CARE', 'LATE DINER', 'BLOCK 3']
     const adc = [['#c62c26', '#fff'], ['#f3f0e6', '#1a1a1a'], ['#1c3f8f', '#fff'], ['#f0c43a', '#1a1a1a']]
     for (let i = 0; i < 12; i++) {
       const x0 = -36 + i * 6, cc = adc[i % adc.length]
@@ -331,9 +336,10 @@
     $('halfH').textContent = t.half; $('halfP').textContent = t.halfSub; $('bRedraw').textContent = t.redraw; $('bSecond').textContent = t.second
     $('howH').textContent = t.howTitle; $('howBody').innerHTML = t.howBody.map(s => `<p>${s}</p>`).join(''); $('howCred').textContent = t.credits; $('howClose').textContent = t.close
     $('bAgain').textContent = t.again; $('bPost').setAttribute('aria-label', t.post); $('bPost').querySelector('.sr').textContent = t.post; $('bBoard').textContent = t.board
-    $('bLang').textContent = lang === 'ja' ? 'EN' : 'JP'; $('loadTxt').textContent = t.loading
-    $('bigName').classList.toggle('en', lang === 'en')
-    $('pHead').classList.toggle('en', lang === 'en'); $('pBody').classList.toggle('en', lang === 'en')
+    $('bLang').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang))); $('loadTxt').textContent = t.loading
+    if (lang === 'ko' && document.fonts && document.fonts.load) ['400 30px "Gothic A1"', '700 30px "Gothic A1"', '900 30px "Gothic A1"'].forEach(f => document.fonts.load(f, '가').catch(() => {}))
+    $('bigName').classList.toggle('en', lang !== 'ja')
+    $('pHead').classList.toggle('en', lang !== 'ja'); $('pBody').classList.toggle('en', lang !== 'ja')
     if (M.mode === 'edit') renderSlots()
     if (M.mode === 'match') renderCards()
     if (M.mode === 'end' && M.result) renderPaper()
@@ -345,7 +351,11 @@
     else if (M.mode === 'match') { if (M.match) M.match.st = 'over'; openEdit('title') }
     else show('title')
   }
-  $('bLang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('lang', lang); applyLang() }
+  // 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない
+  const langMenu = open => { const m = $('langMenu'); m.hidden = !open; $('bLang').setAttribute('aria-expanded', String(open)); if (open) { const r = $('bLang').getBoundingClientRect(); m.style.top = Math.round(r.bottom + 6) + 'px'; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px' } }
+  $('bLang').onclick = e => { e.stopPropagation(); langMenu($('langMenu').hidden) }
+  document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); lang = b.dataset.l; store.set('lang', lang); langMenu(false); applyLang() }))
+  document.addEventListener('click', e => { if ($('langMenu').hidden || e.target.closest('#langMenu,#bLang')) return; langMenu(false); e.preventDefault(); e.stopPropagation() }, true)
   function setMuteIcon() { $('icoWave').style.display = Snd.muted ? 'none' : '' }
   $('bMute').onclick = () => { Snd.setMute(!Snd.muted); store.set('mute', Snd.muted); setMuteIcon() }
   setMuteIcon()
@@ -356,7 +366,7 @@
     M.mode = mode
     for (const k in views) views[k].hidden = k !== mode
     $('bBack').hidden = mode === 'title' || mode === 'end'
-    $('bigName').className = lang === 'en' ? 'en' : ''; $('shout').className = ''
+    $('bigName').className = lang !== 'ja' ? 'en' : ''; $('shout').className = ''
     bubble(null)
   }
 
@@ -367,7 +377,7 @@
   let liveT = 0
   function live(text, sec = 2.4) { const l = $('live'); if (!text) { l.classList.remove('on'); return } l.textContent = text; l.classList.add('on'); liveT = sec + [...text].length * 0.09 }
   function shout(text) { const s = $('shout'); s.textContent = text; s.className = ''; void s.offsetWidth; s.className = 'go' }
-  function bigName(text, on) { const b = $('bigName'); if (on) { b.textContent = text; b.className = (lang === 'en' ? 'en ' : '') + ''; void b.offsetWidth; b.className = (lang === 'en' ? 'en ' : '') + 'go' } else if (b.classList.contains('go')) { b.className = (lang === 'en' ? 'en ' : '') + 'out' } }
+  function bigName(text, on) { const b = $('bigName'); if (on) { b.textContent = text; b.className = (lang !== 'ja' ? 'en ' : '') + ''; void b.offsetWidth; b.className = (lang !== 'ja' ? 'en ' : '') + 'go' } else if (b.classList.contains('go')) { b.className = (lang !== 'ja' ? 'en ' : '') + 'out' } }
 
   // ---------------- 技の小さい絵（作戦ボードの札）
   function thumb(c, tech) {
@@ -717,12 +727,12 @@
     setTimeout(() => { if (M.match !== m) return; renderPaper(); show('end'); $('paper').classList.remove('in'); void $('paper').offsetWidth; $('paper').classList.add('in') }, 1400)
     m.st = 'over'
   }
-  function headline() { const r = M.result, t = T(); const hs = t.heads[r.gr.rank]; return hs[r.hi % hs.length].replace('{t}', lang === 'ja' ? '「' + r.star + '」' : '"' + r.star + '"') }
+  function headline() { const r = M.result, t = T(); const hs = t.heads[r.gr.rank]; return hs[r.hi % hs.length].replace('{t}', lang === 'ja' ? '「' + r.star + '」' : lang === 'ko' ? '“' + r.star + '”' : '"' + r.star + '"') }
   function renderPaper() {
     const r = M.result, t = T()
     $('pMast').textContent = t.newsName
-    for (const x of document.querySelectorAll('#nextRow a')) { x.textContent = x.dataset[lang === 'ja' ? 'ja' : 'en'] }
-    const d = new Date(); $('pDate').textContent = lang === 'ja' ? `${d.getMonth() + 1}月${d.getDate()}日 夕刊` : d.toDateString()
+    for (const x of document.querySelectorAll('#nextRow a')) { x.textContent = x.dataset[lang] || x.dataset.en }
+    const d = new Date(); $('pDate').textContent = t3(`${d.getMonth() + 1}月${d.getDate()}日 夕刊`, d.toDateString(), `${d.getMonth() + 1}월 ${d.getDate()}일 석간`)
     const h = headline()
     if (lang === 'ja') { const m = h.match(/^(「[^」]+」)(.*)$/); $('pHead').innerHTML = m ? `<em>${esc(m[1])}</em>${esc(m[2])}` : esc(h) }
     else $('pHead').textContent = h
@@ -730,14 +740,14 @@
     const team = D.teams[lang][r.team]
     $('pScore').innerHTML = `<span class="t">${esc(t.you)}</span><span class="n">${r.us} - ${r.them}</span><span class="t">${esc(team)}</span>`
     $('pStat').textContent = t.statLine.replace('{u}', r.us).replace('{t}', r.them).replace('{k}', r.kinds).replace('{g}', r.gk)
-    const rk = t.ranks[r.gr.rank]; $('pStamp').textContent = rk; $('pStamp').style.fontSize = (lang === 'ja' ? Math.min(26, Math.floor(64 / [...rk].length)) : Math.min(18, Math.floor(110 / rk.length))) + 'px'
+    const rk = t.ranks[r.gr.rank]; $('pStamp').textContent = rk; $('pStamp').style.fontSize = (lang === 'ja' ? Math.min(26, Math.floor(64 / [...rk].length)) : lang === 'ko' ? Math.min(22, Math.floor(80 / [...rk].length)) : Math.min(18, Math.floor(110 / rk.length))) + 'px'
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
   $('bAgain').onclick = () => { startMatch() }
   $('bBoard').onclick = () => { openEdit('title') }
   $('bPost').onclick = () => {
     const r = M.result, t = T(); if (!r) return
-    const txt = (lang === 'ja' ? `必殺「${r.star}」で${r.us}-${r.them}（${t.ranks[r.gr.rank]}）` : `"${r.star}": ${r.us}-${r.them} (${t.ranks[r.gr.rank]})`)
+    const txt = (lang === 'ja' ? `必殺「${r.star}」で${r.us}-${r.them}（${t.ranks[r.gr.rank]}）` : lang === 'ko' ? `필살기 “${r.star}”로 ${r.us}-${r.them} (${t.ranks[r.gr.rank]})` : `"${r.star}": ${r.us}-${r.them} (${t.ranks[r.gr.rank]})`)
     open('https://x.com/intent/post?text=' + encodeURIComponent(txt) + '&hashtags=' + encodeURIComponent(t.hashtag) + '&url=' + encodeURIComponent('https://tom3games.com/play/hissatsu-shoot/'), '_blank', 'noopener')
     if (window.TM) TM.share('x')
   }
@@ -815,7 +825,7 @@
     add({ x: 0, y: 0, z: -0.6 }, () => {   // 練習用の板（キーパーの形の板）
       const a = proj(cam, { x: -0.45, y: 0, z: -0.6 }), b = proj(cam, { x: 0.45, y: 1.9, z: -0.6 }); if (!a || !b) return
       ctx.fillStyle = 'rgba(214,180,120,.85)'; ctx.strokeStyle = '#3a2a18'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(a.x, b.y, b.x - a.x, a.y - b.y, 4) : ctx.rect(a.x, b.y, b.x - a.x, a.y - b.y); ctx.fill(); ctx.stroke()
-      ctx.fillStyle = '#3a2a18'; ctx.font = `600 ${Math.max(9, a.s * 0.22)}px ${getComputedStyle(document.body).getPropertyValue('--hand')}`; ctx.textAlign = 'center'; ctx.fillText(lang === 'ja' ? '練習用' : 'DUMMY', (a.x + b.x) / 2, (a.y + b.y) / 2)
+      ctx.fillStyle = '#3a2a18'; ctx.font = `600 ${Math.max(9, a.s * 0.22)}px ${getComputedStyle(document.body).getPropertyValue('--hand')}`; ctx.textAlign = 'center'; ctx.fillText(t3('練習用', 'DUMMY', '연습용'), (a.x + b.x) / 2, (a.y + b.y) / 2)
     })
     const sh = { x: EDIT_BALL.x - 0.55, z: EDIT_BALL.z - 0.7 }
     add(sh, () => stick(ctx, cam, sh.x, sh.z, { pose: E && E.prev ? 'kick' : 'idle', k: E && E.prev ? clamp(E.prev.t * 3, 0, 1) : 0, ph: vt * 2, band: '#e0322b', bandTail: 1, col: '#e0322b', face: 'n', seed: 1 }))
@@ -1079,7 +1089,7 @@
       ctx.globalAlpha = i < lv ? 1 : 0.28
       ctx.fillStyle = i < lv ? '#fff' : 'rgba(0,0,0,.25)'; ctx.strokeStyle = '#e0322b'; ctx.lineWidth = Math.max(1.5, r * 0.18)
       ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke()
-      ctx.fillStyle = '#e0322b'; ctx.font = `400 ${Math.round(r * 1.3)}px ${getComputedStyle(document.body).getPropertyValue('--brush')}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lang === 'ja' ? '見' : 'R', x, y + r * 0.08)
+      ctx.fillStyle = '#e0322b'; ctx.font = `400 ${Math.round(r * 1.3)}px ${getComputedStyle(document.body).getPropertyValue('--brush')}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t3('見', 'R', '간'), x, y + r * 0.08)
     }
     ctx.globalAlpha = 1
   }

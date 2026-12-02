@@ -17,11 +17,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1128">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Klee+One:wght@600&family=Yuji+Boku&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Gothic+A1:wght@400;700;900&family=Klee+One:wght@600&family=Yuji+Boku&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 :root{--ink:#17161a;--red:#e0322b;--red2:#a31f1a;--board:#f3f5f2;--alu:#b8bec4;--led:#ffb43a;--night:#0b1128;--grass:#2c7a3a;
   --brush:"Yuji Boku","Hiragino Mincho ProN","Yu Mincho",serif;--hand:"Klee One","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;--dot:"DotGothic16","Hiragino Sans",monospace;--sans:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+html[lang=ko]{--brush:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--hand:"Gothic A1","Apple SD Gothic Neo",sans-serif;--dot:"Gothic A1","Apple SD Gothic Neo",monospace;--sans:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+:lang(ko) body{word-break:keep-all}
 html[lang=en]{--brush:"Arial Black","Helvetica Neue",Arial,sans-serif;--hand:"Helvetica Neue",Arial,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html{height:100%;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--night)}
@@ -35,6 +37,14 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
 #bBack{order:3;font-size:13px}
 #corner button{min-width:44px;height:44px;border-radius:22px;background:rgba(8,12,28,.55);color:#e9edf5;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 10px}
 #corner svg{width:20px;height:20px;fill:#e9edf5}
+#corner #bLang svg{fill:none}
+/* 言語は押すと3つから選ぶ（2026-12-02）。韓国語は日本語フォントにハングルが無いので韓国語のフォントを先に */
+#bLang::after{content:'';margin-left:5px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.8}
+#langMenu{position:fixed;top:60px;right:8px;z-index:200;display:flex;flex-direction:column;min-width:132px;background:#f3f5f2;color:#17161a;border:2px solid #17161a;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);overflow:hidden}
+#langMenu button{height:44px;padding:0 16px;text-align:left;font-weight:700;font-size:15px;font-family:"Hiragino Sans","Gothic A1","Apple SD Gothic Neo",sans-serif}
+#langMenu button+button{border-top:1px solid #cfd5d1}
+#langMenu button[aria-checked="true"]{color:#a31f1a;background:#fbe8e6}
+#langMenu button[aria-checked="true"]::before{content:'';display:inline-block;width:6px;height:6px;margin:0 10px 2px -6px;border-radius:50%;background:#a31f1a}
 
 /* 読み込み（芝の上をボールが転がる） */
 #loading{position:fixed;inset:0;z-index:90;background:var(--night);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .35s}
@@ -190,9 +200,10 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
 <div id="loading"><div class="lane"><i></i></div><p id="loadTxt">芝を刈っています</p><div id="loadBar"><b></b></div></div>
 <div id="corner">
   <button id="bBack" hidden></button>
-  <button id="bLang" aria-label="language">EN</button>
+  <button id="bLang" aria-label="Language" aria-haspopup="true" aria-expanded="false">JA</button>
   <button id="bMute" aria-label="sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="icoWave" d="M15 8.5a5 5 0 0 1 0 7v-2.2a2.6 2.6 0 0 0 0-2.6zM17 5a9 9 0 0 1 0 14v-2.4a6.6 6.6 0 0 0 0-9.2z"/></svg></button>
 </div>
+<div id="langMenu" role="menu" hidden><button role="menuitemradio" data-l="ja">日本語</button><button role="menuitemradio" data-l="en">English</button><button role="menuitemradio" data-l="ko">한국어</button></div>
 
 <main id="vTitle" class="view">
   <h1 id="tTitle"><span class="a" id="tT1"></span><span class="b" id="tT2"></span></h1>
@@ -245,7 +256,7 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
   <div class="endBtns">
     <div class="row"><button id="bBoard"></button></div>
     <div class="row"><button id="bAgain"></button><button id="bPost" class="xsq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z" fill="#fff"/></svg><span class="sr"></span></button></div>
-    <div class="row next" id="nextRow"><a href="https://tom3games.com/play/elevator-fart/" target="_top" data-ja="おならエレベーター" data-en="Elevator Fart"></a><a href="https://tom3games.com/play/onara-jinro/" target="_top" data-ja="おなら人狼" data-en="Fart Werewolf"></a></div>
+    <div class="row next" id="nextRow"><a href="https://tom3games.com/play/elevator-fart/" target="_top" data-ja="おならエレベーター" data-en="Elevator Fart" data-ko="방귀 엘리베이터"></a><a href="https://tom3games.com/play/onara-jinro/" target="_top" data-ja="おなら人狼" data-en="Fart Werewolf" data-ko="방귀 늑대인간"></a></div>
   </div>
 </main>
 
@@ -264,8 +275,9 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
   var l=document.getElementById('loading'),tm=0,orig=null;if(!l)return;
   l.addEventListener('pointerdown',function(){
     var t=document.getElementById('loadTxt');if(!t)return;
-    var en;try{var sv=localStorage.getItem('hs_lang');en=sv?JSON.parse(sv)==='en':!/^ja/.test(navigator.language||'ja')}catch(e){en=!/^ja/.test(navigator.language||'ja')}
-    if(orig===null)orig=t.textContent;t.textContent=en?'Loading…':'読み込み中…';t.style.color='#fff';
+    var en,ko;try{var sv=localStorage.getItem('hs_lang');sv=sv?JSON.parse(sv):null;en=sv?sv!=='ja':!/^ja/.test(navigator.language||'ja');ko=sv?sv==='ko':/^ko/.test(navigator.language||'')}catch(e){en=!/^ja/.test(navigator.language||'ja');ko=/^ko/.test(navigator.language||'')}
+    var q=(location.search.match(/[?&]lang=(ja|en|ko)/)||[])[1];if(q){en=q!=='ja';ko=q==='ko'}
+    if(orig===null)orig=t.textContent;t.textContent=ko?'불러오는 중…':en?'Loading…':'読み込み中…';t.style.color='#fff';
     clearTimeout(tm);tm=setTimeout(function(){t.textContent=orig;t.style.color='';orig=null},1100);
   },{passive:true});
 })();
@@ -282,12 +294,13 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
   },15000);
 })();
 </script>
-<script src="tm.js?v=7" data-game="hissatsu-shoot"></script>
-<script src="sfx.js?v=7"></script>
-<script src="data.js?v=7"></script>
-<script src="logic.js?v=7"></script>
-<script src="game.js?v=12"></script>
+<script src="tm.js?v=8" data-game="hissatsu-shoot"></script>
+<script src="sfx.js?v=8"></script>
+<script src="data.js?v=8"></script>
+<script src="ko.js?v=8"></script>
+<script src="logic.js?v=8"></script>
+<script src="game.js?v=13"></script>
 <script type="module" src="bots.js?v=7"></script>
-<script src="support.js?v=9" data-ja="スポーツドリンク" data-en="a sports drink"></script>
+<script src="support.js?v=10" data-ja="スポーツドリンク" data-en="a sports drink" data-ko="스포츠 음료"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ import { flow } from './flowcheck.mjs'
 import { lockcheck } from './lockcheck.mjs'
 const ROOT = import.meta.dirname
 mkdirSync(ROOT + '/shots', { recursive: true })
-const PORT = 5974
+const PORT = Number(process.env.VPORT || 5974)
 const server = spawn(process.execPath, ['server.mjs'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT) } })
 await new Promise(r => setTimeout(r, 400))
 const URL0 = `http://localhost:${PORT}/`
@@ -421,6 +421,41 @@ for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932,
   await q.screenshot({ path: `${ROOT}/shots/en-match.png` })
   await q.close()
 }
+// ---- 韓国語（2026-12-02）
+{
+  const q = await open(browser, { locale: 'ko-KR' }, '?seed=4&lang=ko')
+  await q.evaluate(() => { window.__kana = []; setInterval(() => { const m = document.body.innerText.match(/.{0,8}[ぁ-んァ-ヶ一-龠「」（）].{0,8}/g); if (m) window.__kana.push(...m.slice(0, 2)) }, 150) })
+  await t('韓国語: 日本語が消える・韓国語のフォント・ハングル', async () => {
+    const r = await q.evaluate(() => [document.documentElement.lang, document.getElementById('tT1').textContent, document.getElementById('bStart').textContent, document.getElementById('bLang').textContent].join('|'))
+    expect(/^ko\|/.test(r) && /[가-힣]/.test(r) && !/[ぁ-んァ-ヶ一-龠]/.test(r) && /한국/.test(r), r); return r
+  })
+  await q.click('#bStart'); await q.waitForTimeout(200)
+  const b = await q.evaluate(() => { const c = hs.dbg.cam('edit'), s = hs.HS.proj(c, { x: 0, y: 0.11, z: -20 }), g = hs.HS.proj(c, { x: -2, y: 1, z: 0 }); return [[s.x, s.y], [g.x, g.y]] })
+  await drawStroke(q, path(b[0], b[1], 20, 90, 40), 400)
+  await t('韓国語: 技の名前の候補3つ・12字まで・ハングルのみ', async () => { const r = await q.evaluate(() => [...document.querySelectorAll('#chips button')].map(x => x.textContent)); expect(r.length === 3 && r.every(s => [...s].length <= 12 && /[가-힣]/.test(s) && !/[ぁ-んァ-ヶ一-龠A-Za-z]/.test(s)), r.join('|')); return r })
+  await q.screenshot({ path: `${ROOT}/shots/ko-sheet.png` })
+  await q.click('#bSave'); await q.click('#bPlay'); await q.waitForTimeout(400)
+  await t('韓国語: 試合の画面に日本語が出ない', async () => { const r = await q.evaluate(() => [document.getElementById('ledUs').textContent, document.getElementById('ledThem').textContent, document.getElementById('legLab').textContent, document.getElementById('live').textContent].join('|')); expect(!/[ぁ-んァ-ヶ一-龠]/.test(r) && /[가-힣]/.test(r), r); return r })
+  await q.screenshot({ path: `${ROOT}/shots/ko-match.png` })
+  await q.close()
+}
+{
+  const q = await open(browser, { locale: 'ko-KR', viewport: { width: 360, height: 640 } }, '?seed=21&lang=ko', true)
+  await q.evaluate(() => { window.__kana = []; setInterval(() => { const m = document.body.innerText.match(/.{0,8}[ぁ-んァ-ヶ一-龠「」（）].{0,8}/g); if (m) window.__kana.push(...m.slice(0, 2)) }, 150) })
+  await t('韓国語: 360x640 でタイトル→描く→登録→8回→ハーフ→結果まで通る・どの画面にもかな・漢字が残らない・エラーなし', async () => { await flow(q); const k = (await q.evaluate(() => window.__kana)).filter(x => !/テス/.test(x)); expect(!q.errs.length && k.length === 0, q.errs.join('|') + '|' + k.slice(0, 3).join('/')) })
+  await q.close()
+}
+await t('韓国語: 言語ボタンで3つから選べる・外を押すと閉じる・ko-KR の端末は韓国語・en は英語・辞書に抜けなし', async () => {
+  const q = await open(browser, { locale: 'ja-JP' }, '?seed=4&lang=ko')
+  const l0 = await q.evaluate(() => [document.documentElement.lang, document.querySelector('#bLang').textContent, window.HSKO_MISS.slice(0, 5)])
+  const seq = []
+  for (const l of ['ja', 'en', 'ko']) { await q.click('#bLang'); const o = await q.evaluate(() => !document.querySelector('#langMenu').hidden); await q.click(`#langMenu [data-l="${l}"]`); seq.push(await q.evaluate(() => document.documentElement.lang) + (o ? '' : '-menu-not-open')) }
+  await q.click('#bLang'); await q.click('#bStart'); const c = await q.evaluate(() => [document.querySelector('#langMenu').hidden, !!document.getElementById('bStart').offsetParent])
+  await q.close()
+  const a = await open(browser, { locale: 'ko-KR' }), b = await open(browser, { locale: 'en-US' })
+  const r = [await a.evaluate(() => document.documentElement.lang), await b.evaluate(() => document.documentElement.lang)]; await a.close(); await b.close()
+  expect(l0[0] === 'ko' && l0[1] === '한국' && l0[2].length === 0 && seq.join() === 'ja,en,ko' && c[0] && c[1] && r.join() === 'ko,en', JSON.stringify([l0, seq, c, r]))
+})
 await browser.close()
 
 // ---- WebKit（iPhone 相当）
@@ -438,6 +473,9 @@ await t('WebKit: 線を描いて技にできる', async () => {
 await wp.tap('#bSave'); await wp.waitForTimeout(150); await wp.tap('#bPlay'); await wp.waitForFunction(() => hs.dbg.st() === 'aim')
 await wp.tap('.card'); await wp.tap('#bKick'); await wp.waitForTimeout(2500)
 await wp.screenshot({ path: `${ROOT}/shots/wk-fly.png` })
+{ const kq = await open(wb, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, viewport: { width: 390, height: 664 }, locale: 'ko-KR' }, '?seed=8&lang=ko', true)
+  await kq.evaluate(() => { window.__kana = []; setInterval(() => { const m = document.body.innerText.match(/.{0,8}[ぁ-んァ-ヶ一-龠「」（）].{0,8}/g); if (m) window.__kana.push(...m.slice(0, 2)) }, 150) })
+  await t('WebKit 韓国語: 最後まで通る・かな漢字が残らない・エラーなし', async () => { await flow(kq); const k = (await kq.evaluate(() => window.__kana)).filter(x => !/テス/.test(x)); await kq.screenshot({ path: `${ROOT}/shots/ko-webkit.png` }); expect(!kq.errs.length && k.length === 0, kq.errs.join('|') + '|' + k.slice(0, 3).join('/')) }); await kq.close() }
 await awayTest(wp)
 await t('WebKit: 蹴ったあとも実際には無音', async () => { const r = await wp.evaluate(() => window.__muteOk()); expect(r, r) })
 { const wq = await open(wb, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, viewport: { width: 390, height: 664 } }, '?seed=8', true)
